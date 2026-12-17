@@ -171,8 +171,8 @@ function go(next){
 }
 
 // Personel
-function searchBox(placeholder){
- return `<label class="search">${I('search',19)}<input id="search" type="search" placeholder="${placeholder}" aria-label="${placeholder}" autocomplete="off"></label>`;
+function searchBox(placeholder,chooseMode=false){
+ return `<label class="search">${I('search',19)}<input id="${chooseMode?'chooseSearch':'search'}" type="search" placeholder="${placeholder}" aria-label="${placeholder}" autocomplete="off"></label>`;
 }
 function personList(selecting,q=''){
  const list=state.people.filter(p=>(!selecting||K.eligible(p))&&K.fold(p.name).includes(K.fold(q))).sort(byName);
@@ -196,12 +196,12 @@ function staffPage(){
 function choose(){
  if(started()||busy)return;
  show('Nöbetçi seç',`<div class="pickerHead"><b id="picked">${state.selected.length}/7 seçildi</b>${button('clearSelected','Seçimi temizle','','link')}</div>
- ${searchBox('Hemşire ara')}<div id="peopleList" class="pickerList">${personList(true)}</div>
+ ${searchBox('Hemşire ara',true)}<div id="chooseList" class="pickerList">${personList(true)}</div>
  <div class="buttons pickerFoot">${button('add','Ekle','plus')+button('bulk','Toplu ekle','upload')+button('useTeam','Tamam','ok','primary')}</div>`,'picker');
 }
 function refreshPicker(){
- const rows=$('#peopleList'),pos=rows.scrollTop;
- rows.innerHTML=personList(true,$('#search').value);rows.scrollTop=pos;
+ const rows=modal.querySelector('#chooseList'),pos=rows.scrollTop;
+ rows.innerHTML=personList(true,modal.querySelector('#chooseSearch').value);rows.scrollTop=pos;
  $('#picked').textContent=state.selected.length+'/7 seçildi';
 }
 function togglePerson(id){
@@ -518,7 +518,8 @@ document.addEventListener('submit',async e=>{
  finally{saving=false;form.querySelector('[type=submit]').disabled=false;}
 });
 document.addEventListener('input',e=>{
- if(e.target.id==='search')$('#peopleList').innerHTML=personList(modal.open,e.target.value);
+ if(e.target.id==='search')$('#peopleList').innerHTML=personList(false,e.target.value);
+ if(e.target.id==='chooseSearch')$('#chooseList').innerHTML=personList(true,e.target.value);
 });
 document.addEventListener('change',async e=>{
  const el=e.target;
