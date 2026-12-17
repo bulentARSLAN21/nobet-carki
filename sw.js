@@ -2,8 +2,8 @@
 'use strict';
 const scope=self.registration.scope;
 const prefix='nobet-carki:'+scope+'|';
-const cacheName=prefix+'9eef4b25';
-const assets=["index.html","styles.css","engine.js","art.js","output.js","app.js","icon.svg","icon192.png","icon512.png","maskable.png","manifest.webmanifest"].map(f=>new URL(f,scope).href);
+const cacheName=prefix+'b0778f73';
+const assets=["index.html","takvim.html","schedule.js","styles.css","engine.js","art.js","output.js","app.js","icon.svg","icon192.png","icon512.png","maskable.png","manifest.webmanifest"].map(f=>new URL(f,scope).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const storage=await caches.open(cacheName);
  await storage.addAll(assets.map(url=>new Request(url,{cache:'reload'})));

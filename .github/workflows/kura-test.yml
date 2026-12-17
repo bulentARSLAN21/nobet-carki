@@ -24,7 +24,7 @@ jobs:
             cmp "$item" "$RUNNER_TEMP/paket/$item"
           done
       - name: Dağılım ve kısıtlar
-        run: node tests/engine.test.cjs
+        run: node tests/schedule.test.cjs && node tests/engine.test.cjs
       - name: Masaüstü ve mobil görünümde tarayıcı testleri
         run: |
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1

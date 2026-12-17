@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#eef7fa">
+<title>Nöbet Çarkı · Takvim</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+body{margin:0;display:grid;place-items:center;min-height:100dvh;background:#eef7fa;color:#142e4d;font:1rem system-ui;text-align:center}
+img{width:68px}h1{font-size:1.55rem;margin:.65rem 0}p{color:#007969}
+</style>
+</head>
+<body>
+<main><img src="./icon.svg" alt=""><h1>Nöbet Çarkı</h1><p>Takvim açılıyor…</p><noscript>JavaScript’i açın.</noscript></main>
+<script>
+(async()=>{
+ const dest=new URL('./',location.href);
+ dest.hash=location.hash;
+ history.replaceState(null,'',location.pathname);
+ async function refresh(){
+  if(!navigator.serviceWorker?.controller)return;
+  const reg=await navigator.serviceWorker.getRegistration('./');
+  if(!reg||reg.scope!==dest.href.split('#')[0])return;
+  await reg.update();
+  const worker=reg.installing||reg.waiting||reg.active;
+  if(worker&&worker.state!=='activated'&&worker.state!=='redundant')
+   await new Promise(resolve=>worker.addEventListener('statechange',()=>{
+    if(worker.state==='activated'||worker.state==='redundant')resolve();
+   }));
+ }
+ try{await Promise.race([refresh(),new Promise(r=>setTimeout(r,9000))]);}catch{}
+ location.replace(dest.href);
+})();
+</script>
+</body>
+</html>

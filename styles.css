@@ -313,7 +313,56 @@ details .exports{border:0;padding-top:0}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+/* Nöbet takvimi */
+.date{text-align:left;width:fit-content;min-height:36px}
+.date:hover{color:var(--accent)}
+.bar:has(+.dutyStrip){margin-bottom:14px}
+.dutyStrip,.dayNav,.planPeople>div,.dayTitle,.dutyStrip>span:first-child{display:flex;align-items:center;gap:10px}
+.dutyStrip{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin:0 auto clamp(23px,3.6vh,37px);padding:5px 15px;justify-content:space-between;color:var(--mid);font-size:.91rem;flex-wrap:wrap}
+.dutyStrip>span:first-child{font-weight:680;color:var(--accent);gap:7px}
+.nextDuty{overflow-wrap:anywhere}
+.dutyStrip .btn{min-height:34px;flex-direction:row-reverse;gap:5px;font-size:.9rem;padding:6px}
+.dayNav{gap:5px}.dayNav .icbtn{background:var(--soft)}
+.dayNav [data-act=prevDay] .icon{transform:rotate(90deg)}
+.dayNav [data-act=nextDay] .icon{transform:rotate(-90deg)}
+.dayNav input{width:auto;flex:1;min-width:0}
+.dayNav .btn{flex:none}
+.dayTitle{justify-content:space-between;margin:19px 0 6px}
+.planPeople>div{padding:7px 0;border-bottom:1px solid var(--line);font-size:.97rem}
+.planPeople b,.dutyTransfer,.transferText{overflow-wrap:anywhere}
+.planPeople .avatar{width:31px;height:31px;font-size:.74rem}
+.planPeople small{margin-left:auto;flex:none;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.dutyTransfer,.planWarn,.noPlan{background:var(--wash);color:var(--accent);padding:12px 15px;border-radius:13px;font-size:.94rem;margin-top:13px}
+.planWarn,.noPlan{background:var(--soft);color:var(--mid)}
+.planWarn{color:var(--red)}.changeDuty{border:0;margin:0}
+.changeDuty summary{font-size:.93rem;color:var(--accent);font-weight:650;min-height:42px}
+.changeDuty .btn{margin-top:10px}
+.transferText{display:block;margin-top:4px;font-size:.9em;color:var(--accent);font-weight:600}
+.results .transferText{margin-left:48px}
+.months{margin-top:10px}
+[data-act=template]{margin-top:8px;font-size:.92rem}
+@media(max-width:875px){
+ .bar:has(+.dutyStrip){margin-bottom:10px}
+ .dutyStrip{max-width:540px;border-radius:13px;margin:0 auto 10px;padding:3px 10px;gap:0 8px;font-size:.83rem}
+ .dutyStrip .btn{font-size:.83rem;padding:3px;min-height:31px}
+ .dutyStrip .btn .icon{width:15px}
+ .nextDuty{order:3;flex:1 0 100%;padding:0 0 5px}
+ .results .transferText{margin-left:0}
+}
+@media(max-width:560px){
+ .date .icon:last-child{display:none}
+ .dayNav input{padding-inline:5px;font-size:.94rem}.dayNav .btn{padding:6px;font-size:.84rem}.dayNav .icbtn{width:31px}
+ .planPeople>div{gap:7px;font-size:.9rem}.planPeople small{font-size:.76rem}
+ .planPeople .avatar{width:28px;height:28px}
+ .dayTitle{font-size:.95rem}
+ .dutyStrip>span:first-child{gap:4px;flex:1}
+ .dutyStrip .btn{margin-left:auto}
+ .large .spread button{flex-grow:1}
+}
+@media(max-width:353px){.dutyStrip>span:first-child .icon{display:none}.dayNav [data-act=today]{display:none}}
 @media print{
+ .results .transferText{margin-left:0;color:#142e4d}
+
  @page{size:A4 portrait;margin:16mm}
  html,body{background:white!important;color:#112b45!important;display:block;padding:0;min-height:0;color-scheme:light}
  body>*:not(#printout){display:none!important}

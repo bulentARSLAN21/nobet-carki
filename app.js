@@ -1,11 +1,11 @@
 /* Nöbet Çarkı | Tek cihaz, kayıtlar yalnızca bu kökenin tarayıcı deposunda. */
 (()=>{
 'use strict';
-const K=Kura,O=Output,A=Art,I=A.icon,$=s=>document.querySelector(s);
+const K=Kura,S=NobetPlan,O=Output,A=Art,I=A.icon,$=s=>document.querySelector(s);
 const modal=$('#modal'),main=$('#main'),root=document.documentElement;
 const prefix='nobet-carki/v1/'+location.pathname.replace(/index\.html$/,'');
 const prefsKey=prefix+'prefs',dataKey=prefix+'data';
-const empty=()=>({rev:0,people:[],selected:[],groups:K.defaults(),mode:'solo',balanced:false,round:null,history:[],result:null});
+const empty=()=>({rev:0,plans:{},teamDate:'',selectionSource:'manual',people:[],selected:[],groups:K.defaults(),mode:'solo',balanced:false,round:null,history:[],result:null});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(a,t,icon='',style='',extra='')=>`<button type="button" data-act="${a}" class="btn ${style}" ${extra}>${icon?I(icon,19):''}${t}</button>`;
 const ib=(a,t,icon,extra='')=>`<button type="button" data-act="${a}" aria-label="${esc(t)}" title="${esc(t)}" class="icbtn" ${extra}>${I(icon,21)}</button>`;
@@ -24,7 +24,7 @@ let audio,dayOnScreen=today(),otherTab=false,saveError=false;
 const result=()=>state.history.find(h=>h.id===state.result);
 const started=()=>Boolean(state.round||state.result);
 const team=()=>state.round?.people||state.selected.map(id=>state.people.find(p=>p.id===id));
-const canPlay=()=>!busy&&!otherTab&&!saveError&&!state.result&&team().length===7&&(state.mode==='auto'||(who>=0&&who<7&&!state.round?.shown.includes(who)));
+const canPlay=()=>!busy&&!otherTab&&!saveError&&!state.result&&team().length===7&&(state.round||state.selectionSource!=='plan'||S.roster(state,today())?.ready)&&(state.mode==='auto'||(who>=0&&who<7&&!state.round?.shown.includes(who)));
 function read(){
  const v=JSON.parse(localStorage.getItem(dataKey)||'null')||empty();
  K.checkGroups(v.groups);
@@ -36,7 +36,7 @@ function read(){
   K.ensure(new Set(shown).size===shown.length&&shown.length<6&&shown.every(i=>Number.isInteger(i)&&i>=0&&i<7)&&(pending===null||Number.isInteger(pending)&&pending>=0&&pending<7&&!shown.includes(pending)),'Kura kaydı geçersiz.');
  }
  K.ensure(!v.result||v.history.some(h=>h.id===v.result),'Sonuç kaydı bulunamadı.');
- return v;
+ return {...empty(),...v};
 }
 function save(patch){
  K.ensure(!saveError,'Cihaz kaydı kullanılamıyor.');
@@ -124,10 +124,11 @@ function drawPage(){
  const date=r?.date||today();
  const hint=busy?'Kura devam ediyor…':otherTab?'Kura diğer sekmede devam ediyor.':n<7?'Başlamak için 7 hemşire seçin.':auto?'Tüm ekibin odaları sırayla açıklanacak.':who<0?'Çarkı çevirmek için adınızı seçin.':esc(people[who].name)+' için hazır.';
  return `<div class="bar">
-  <div class="date">${I('calendar',21)}${O.fmt(date)}</div>
+  <button class="date" data-act="calendar" aria-label="Nöbet çizelgesi" title="Nöbet çizelgesini aç" ${dis(busy)}>${I('calendar',21)}${O.fmt(date)}${I('chevron',15)}</button>
   <div class="switcher" aria-label="Kura türü">${[['solo','Bireysel','user'],['auto','Otomatik','auto']].map(([m,t,i])=>button('mode',t,i,m===state.mode?'active':'','data-mode="'+m+'" aria-pressed="'+(state.mode===m)+'" '+dis(locked))).join('')}</div>
   <div class="balance"><button data-act="balance" role="switch" aria-checked="${state.balanced}" ${dis(locked)}>${I('scale',21)}Dengeli kura<i class="toggle"></i></button>${ib('explain','Dengeli kura nasıl çalışır?','info',dis(busy))}</div>
  </div>
+ ${scheduleStrip(date)}
  <div class="game">
  ${teamCard()}
  <section class="center" aria-label="Kura çarkı">
@@ -145,7 +146,7 @@ function drawPage(){
 }
 function table(h,ids=[0,1,2,3,4,5,6]){
  return `<div class="tableWrap"><table class="results"><thead><tr><th>Tarih</th><th>Hemşire</th><th>Oda grubu</th><th>Yatak</th></tr></thead><tbody>
- ${ids.map(i=>`<tr><td>${O.fmt(h.date,true)}</td><td>${avatar(h.people[i].name,i)}<b>${esc(h.people[i].name)}</b></td>
+ ${ids.map(i=>`<tr><td>${O.fmt(h.date,true)}</td><td>${avatar(h.people[i].name,i)}<b>${esc(h.people[i].name)}</b>${h.handoff?.from===h.people[i].id?'<small class="transferText">'+esc(handText(h.handoff))+'</small>':''}</td>
  <td>${dot(h.plan[i])}<strong>${pairName(h.groups[h.plan[i]])}</strong></td><td>2</td></tr>`).join('')}</tbody></table></div>`;
 }
 function exports(h){
@@ -170,6 +171,120 @@ function go(next){
  page=next;render();window.scrollTo({top:0,behavior:'instant'});
 }
 
+// Çizelge barındıran aylar cihazdaki personel kimlikleriyle eşleştirilir.
+let incoming=null;
+const planMonth=month=>new Date(month+'-01T12:00:00').toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+const personName=(s,id)=>s.people.find(p=>p.id===id)?.name||'Kayıt bulunamadı';
+function syncToday(force=false){
+ if(busy||otherTab||state.round||saveError)return false;
+ const patch=S.todayPatch(state,today(),force);
+ if(!Object.keys(patch).length)return false;
+ save(patch);who=-1;return true;
+}
+function dayChange(){
+ if(busy||modal.open||saving||saveError||document.hidden)return;
+ try{if(syncToday()||today()!==dayOnScreen)render();}catch(err){error(err);}
+}
+function pendingState(pack){
+ const {plan,people}=pack;
+ const plans={...state.plans,[plan.month]:plan};
+ const selected=state.selected.filter(id=>people.some(p=>p.id===id&&K.eligible(p)));
+ return {...state,plans,people,selected};
+}
+function acceptPlan(){
+ K.ensure(incoming&&incoming.rev===state.rev&&!busy&&!state.round,'Ekip veya kura değişti. Çizelgeyi yeniden açın.');
+ const s=pendingState(incoming),month=incoming.plan.month;
+ const patch=S.todayPatch(s,today(),today().startsWith(month));
+ save({people:s.people,selected:s.selected,plans:s.plans,...patch});
+ who=-1;incoming=null;go('draw');
+ toast(planMonth(month)+' kaydedildi.'+(state.result?' Mevcut kura korundu.':''));
+}
+function handText(h){
+ if(!h)return '';
+ return h.name?'16.00’dan sonra '+h.name:'16.00 sonrası için devralan belirtilmedi';
+}
+function transferRow(s,h){
+ return h?`<div class="dutyTransfer"><b>${esc(personName(s,h.from))}</b> · 08.00–16.00<br>${esc(handText(h))}</div>`:'';
+}
+function planPreview(s,date,editable=false){
+ const r=S.roster(s,date);
+ if(!r)return `<div class="noPlan">Bu ay için çizelge yok. Yeni bir çizelge yükleyebilir veya ekibi elle seçebilirsiniz.</div>`;
+ const h=S.handoff(s,date,r.selected);
+ const alternates=s.people.filter(p=>p.role!=='aide'&&!r.selected.includes(p.id)).sort(byName);
+ const choices=[['auto','Çizelgeye göre'],['','Henüz belli değil'],...alternates.map(p=>[p.id,p.name])];
+ return `<div class="dayTitle"><b>${O.fmt(date)}</b><span class="count">${r.selected.length}/7</span></div>
+ ${r.note?'<p class="planWarn">'+esc(r.note)+'</p>':''}
+ <div class="planPeople">${r.selected.map((id,i)=>`<div>${avatar(personName(s,id),i)}<b>${esc(personName(s,id))}</b><small>${r.extra?.id===id?'08.00–16.00':'24 saat'}</small></div>`).join('')}</div>
+ ${transferRow(s,h)}
+ ${editable&&h&&(!started()||date!==today())?`<details class="changeDuty"><summary>Devralanı düzenle ${I('chevron',18)}</summary>
+ <label>16.00’da devralan<span class="select"><select id="successor">${opts(choices,s.plans[date.slice(0,7)].changes?.[date]??'auto')}</select></span></label>
+ ${button('saveTransfer','Devri kaydet','ok','soft')}</details>`:''}`;
+}
+function offerPlan(pack,rev){
+ K.ensure(!state.round,'Devam eden kurayı tamamladıktan sonra çizelgeyi açın.');
+ K.ensure(rev===state.rev,'Liste değişti. Tekrar deneyin.');
+ incoming={...pack,rev};
+ const s=pendingState(incoming),m=pack.plan.month;
+ const date=today().startsWith(m)?today():m+'-01';
+ const total=pack.plan.days.length;
+ const ok=pack.plan.days.reduce((n,_,i)=>n+Number(S.roster(s,S.dayKey(m,i+1)).ready),0);
+ show(planMonth(m)+' nöbet çizelgesi',`<p class="intro">${ok}/${total} gün için 7 kişilik ekip hazır. ${pack.added?pack.added+' personel eklenecek.':'Kayıtlı personel eşleşti.'} Her sabah o günün ekibi otomatik seçilecek.</p>
+ ${planPreview(s,date)}
+ <p class="help">${state.plans[m]?'Bu ayın önceki çizelgesi ve devir düzenlemeleri değişecek. ':''}${state.result?'Tamamlanmış kura korunacak. ':''}Çizelge yalnızca bu cihazda saklanır.</p>
+ <div class="buttons end">${button('close','Vazgeç')+button('acceptPlan','Takvimi etkinleştir','calendar','primary')}</div>`,'large');
+}
+async function openPlanLink(){
+ if(!location.hash.startsWith('#nc1='))return;
+ const code=location.hash.slice(5);
+ history.replaceState(null,'',location.pathname+location.search);
+ if(busy||state.round||saving){
+  toast('Devam eden işlemi tamamladıktan sonra takvim bağlantısını açın.');return;
+ }
+ const rev=state.rev;
+ show('Nöbet çizelgesi','<p class="intro">Cihazdaki listeyle eşleştiriliyor…</p>');
+ const marker=$('#modalTitle');
+ try{
+  const plan=await S.fromLink(code,state.people);
+  if(modal.open&&$('#modalTitle')===marker)offerPlan({plan,people:state.people,added:0},rev);
+ }catch(err){
+  if(modal.open&&$('#modalTitle')===marker)show('Çizelgeyi dosyadan açın',`<p class="intro">${esc(err.message)}</p>${button('bulk','Aylık CSV dosyasını aç','upload','primary wide')}`);
+ }
+}
+function calendar(date=today()){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<'1900-01-01'||date>'2199-12-31')date=today();
+ const plan=S.roster(state,date);
+ const months=Object.keys(state.plans).sort();
+ const active=date===today();
+ show('Nöbet çizelgesi',`<div class="dayNav">
+ ${ib('prevDay','Önceki gün','chevron')}<input type="date" min="1900-01-01" max="2199-12-31" id="planDate" aria-label="Çizelge tarihi" value="${date}">${ib('nextDay','Sonraki gün','chevron')}
+ ${button('today','Bugün','','soft')}</div>
+ ${months.length&&!plan?`<div class="buttons months">${months.map(m=>button('viewMonth',planMonth(m),'','link','data-month="'+m+'"')).join('')}</div>`:''}
+ ${planPreview(state,date,true)}
+ <p class="help">${!active?'Yalnızca önizleme. Kura bugünün tarihiyle yapılır.':started()?'Başlamış veya tamamlanmış kura korunur.':'Sabah ekibi, tam nöbetçiler ve gerektiğinde bir gündüzcüden oluşur.'}</p>
+ <div class="buttons spread">${button('bulk','Çizelge yükle','upload','',dis(!!state.round))}${plan&&active&&!started()?button('usePlan','Bugünün ekibini seç','ok','primary'):button('close','Kapat','','primary')}</div>
+ <button data-act="template" class="btn link">Bu ay için CSV şablonu indir</button>`,'large');
+}
+function stepDate(n){
+ const d=new Date($('#planDate').value+'T12:00:00Z');
+ d.setUTCDate(d.getUTCDate()+n);calendar(d.toISOString().slice(0,10));
+}
+function saveTransfer(){
+ const date=$('#planDate').value,m=date.slice(0,7),plan=state.plans[m];
+ K.ensure(plan&&(!started()||date!==today()),'Başlamış kurada devir değişmez.');
+ const value=$('#successor').value,changes={...plan.changes};
+ if(value==='auto')delete changes[date];else changes[date]=value;
+ save({plans:{...state.plans,[m]:{...plan,changes}}});render();calendar(date);
+}
+function scheduleStrip(date){
+ const r=S.roster(state,date);
+ if(!r&&!state.round)return '';
+ const h=state.round?state.round.handoff:S.handoff(state,date);
+ const status=state.round?(state.round.date===today()?'Kura sürüyor':'Önceki kura tamamlanmadı'):state.selectionSource==='manual'?'Ekip elle düzenlendi':r.note||'Ekip çizelgeden seçildi';
+ return `<div class="dutyStrip"><span>${I('calendar',18)}${esc(status)}</span>
+ ${h?`<span class="nextDuty"><b>${esc(personName(state,h.from))}</b> · ${esc(handText(h))}</span>`:''}
+ ${button('calendar','Takvim','chevron','link',dis(busy))}</div>`;
+}
+
 // Personel
 function searchBox(placeholder,chooseMode=false){
  return `<label class="search">${I('search',19)}<input id="${chooseMode?'chooseSearch':'search'}" type="search" placeholder="${placeholder}" aria-label="${placeholder}" autocomplete="off"></label>`;
@@ -189,7 +304,7 @@ function personList(selecting,q=''){
 function staffPage(){
  const n=state.people.filter(K.eligible).length;
  return `${headerRow('Personel','people',state.people.length+' kayıt · '+n+' kişi kuraya uygun · '+(state.people.length-n)+' kişi kura dışında',
- button('bulk','Toplu ekle','upload')+button('add','Personel ekle','plus','primary'))}
+ button('calendar','Nöbet çizelgesi','calendar')+button('bulk','Toplu ekle','upload')+button('add','Personel ekle','plus','primary'))}
  <section class="card register"><div class="listTools">${searchBox('İsim ara')}${!started()?button('choose','Nöbetçi seç · '+state.selected.length+'/7','people','soft'):button('draw','Kuraya dön','wheel','soft')}</div>
  <div id="peopleList" class="entries">${personList(false)}</div></section>`;
 }
@@ -210,7 +325,7 @@ function togglePerson(id){
  if(i>=0)ids.splice(i,1);
  else if(id){K.ensure(ids.length<7&&state.people.some(p=>p.id===id&&K.eligible(p)),'Bu kişi seçilemiyor.');ids.push(id);}
  else ids.length=0;
- save({selected:ids});who=-1;refreshPicker();
+ save({selected:ids,teamDate:today(),selectionSource:'manual'});who=-1;refreshPicker();
 }
 function personForm(id){
  returnTo=modal.open&&modal.classList.contains('picker')?'choose':page;
@@ -224,11 +339,11 @@ function personForm(id){
 }
 function bulk(){
  returnTo=modal.open&&modal.classList.contains('picker')?'choose':page;
- show('Toplu personel ekle',`<form id="bulkForm">
- <p class="intro">Her satıra bir ad soyad yazın veya UTF-8 biçiminde TXT ya da CSV açın. Yalnızca personel bilgilerini girin.</p>
+ show('Personel ve nöbet çizelgesi',`<form id="bulkForm">
+ <p class="intro">Otomatik seçim için aylık CSV dosyasını açın. Yalnızca personel eklemek için TXT seçin veya her satıra bir ad soyad yazın.</p>
  <label class="fileLabel">${I('upload')} Dosya seç<input type="file" accept=".txt,.csv,text/plain,text/csv" id="staffFile"></label>
- <label>Personel listesi<textarea id="names" rows="7" required placeholder="Ad Soyad&#10;Ad Soyad;Sorumlu hemşire&#10;Ad Soyad;Yardımcı personel"></textarea></label>
- <p class="help">Görev girilmezse hemşire kabul edilir. Diğer görevler için noktalı virgülden sonra Sorumlu hemşire, Yardımcı personel veya Ebe yazın. Mevcut adlar ikinci kez eklenmez.</p>
+ <label>Liste veya aylık çizelge<textarea id="names" rows="7" required placeholder="Ad Soyad&#10;Ad Soyad;Sorumlu hemşire&#10;Ad Soyad;Yardımcı personel"></textarea></label>
+ <p class="help">Mevcut adlar tekrarlanmaz. CSV için ilk iki sütun Ad Soyad ve Görev olmalı. Sonraki sütunlara ayın tarihlerini, altlarına 8, 16 veya 24 yazın. İzinli günleri boş bırakın.</p>
  <div class="buttons end">${button('backForm','Vazgeç')}<button type="submit" class="btn primary">Listeyi ekle</button></div></form>`);
 }
 function backForm(success=false){
@@ -237,6 +352,12 @@ function backForm(success=false){
 }
 async function storePeople(form){
  const bulkMode=form.id==='bulkForm',id=form.dataset.id;
+ if(bulkMode&&S.isTable($('#names').value)){
+  const rev=state.rev;
+  const pack=await S.merge($('#names').value,state.people);
+  if(modal.open&&form.isConnected)offerPlan(pack,rev);
+  return;
+ }
  const input=bulkMode?K.parseList($('#names').value):[{name:$('#personName').value,role:$('#role').value}];
  const rev=state.rev;
  const names=new Set(state.people.filter(p=>p.id!==id).map(p=>K.key(p.name)));
@@ -353,7 +474,7 @@ function animate(r){
 function revealCard(r,i,last){
  const name=r.people[i].name,pair=r.groups[r.plan[i]];
  return `<div class="win ${last?'last':''}">${last?'<small>Kalan grup otomatik atandı</small>':''}
- <b>${esc(name)}</b><span>Bugünkü odaların</span><strong>${pairName(pair)}</strong><span>Toplam 2 yatak</span></div>`;
+ <b>${esc(name)}</b><span>Bugünkü odaların</span><strong>${pairName(pair)}</strong><span>Toplam 2 yatak</span>${r.handoff?.from===r.people[i].id?'<small class="transferText">'+esc(handText(r.handoff))+'</small>':''}</div>`;
 }
 function announceWinner(r,first){
  const ids=r.shown.slice(first);
@@ -362,6 +483,7 @@ function announceWinner(r,first){
  A.confetti(modal);
 }
 async function runDraw(resume){
+ if(!resume&&!state.round&&state.teamDate!==today()){syncToday();render();toast('Gün değişti. Yeni ekibi kontrol edin.');return;}
  if(busy||(!resume&&!canPlay()))return;
  const original=state.rev,actor=who;
  busy=true;skip=false;otherTab=false;unlockAudio();
@@ -374,6 +496,7 @@ async function runDraw(resume){
   K.checkTeam(people);
   for(const p of people)K.ensure(!await K.protectedRole(p.name),'Kura dışı bir görev seçildi. Personel bilgilerini kontrol edin.');
   let r=state.round||K.begin({people,groups:state.groups,mode:state.mode,balanced:state.balanced,date:today(),history:state.history});
+  if(!state.round)r.handoff=S.handoff(state,r.date);
   const auto=r.mode==='auto';
   while(true){
    if(r.pending===null){
@@ -458,6 +581,13 @@ async function action(el){
  case 'balance':if(!started()){save({balanced:!state.balanced});render();}break;
  case 'explain':show('Dengeli kura',`<p class="intro">Normal kurada tüm dağılımlar eşit olasılıklıdır. Dengeli kura, her hemşirenin bu cihazdaki son tamamlanmış kurasına bakar. Aynı yatak çiftini tekrar alan kişi sayısını en aza indiren dağılımlar arasından eşit olasılıkla seçim yapar.</p>
  <p class="help">Önceki kayıt yoksa normal kura uygulanır. Seçilen yöntem ilk çevirişten sonra değişmez. Geçmişteki manuel düzeltmeler hesaba katılır.</p>${button('close','Anladım','','primary wide') }`);break;
+ case 'calendar':case 'today':calendar();break;
+ case 'viewMonth':calendar(el.dataset.month+'-01');break;
+ case 'prevDay':case 'nextDay':stepDate(act==='prevDay'?-1:1);break;
+ case 'template':O.template(state.people,$('#planDate').value.slice(0,7));break;
+ case 'usePlan':if(!started()){syncToday(true);go('draw');}break;
+ case 'acceptPlan':acceptPlan();break;
+ case 'saveTransfer':saveTransfer();break;
  case 'choose':choose();break;
  case 'togglePerson':togglePerson(id);break;
  case 'clearSelected':togglePerson(null);break;
@@ -480,8 +610,8 @@ async function action(el){
  case 'pick':if(!state.round?.shown.includes(n)){who=n;render();}break;
  case 'spin':await runDraw(false);break;
  case 'skip':skip=true;el.disabled=true;break;
- case 'new':confirmBox('Yeni kura başlatılsın mı?',(state.round?'Bitmemiş kura iptal edilecek ve kısmi atamalar silinecek.':'Tamamlanan kura geçmişte kalacak.')+' Nöbetçi seçimi temizlenecek. Personel ve oda grupları korunacak.','Yeni kura başlat','reset');break;
- case 'reset':save({result:null,round:null,selected:[]});who=-1;go('draw');break;
+ case 'new':confirmBox('Yeni kura başlatılsın mı?',(state.round?'Bitmemiş kura iptal edilecek ve kısmi atamalar silinecek.':'Tamamlanan kura geçmişte kalacak.')+' Çizelge varsa bugünün ekibi yeniden seçilecek. Personel ve oda grupları korunacak.','Yeni kura başlat','reset');break;
+ case 'reset':{const reset={result:null,round:null,selected:[]};save({...reset,...S.todayPatch({...state,...reset},today(),true)});who=-1;go('draw');break;}
  case 'manual':manualForm();break;
  case 'saveManual':{
   K.checkPlan(manual);if(manual.some((k,i)=>result().plan[i]!==k))updateResult({plan:[...manual],approved:false,edited:true});
@@ -528,6 +658,7 @@ document.addEventListener('change',async e=>{
    const file=el.files[0];K.ensure(file.size<250000,'Dosya 250 KB sınırını aşıyor.');
    const content=await file.text();if($('#names'))$('#names').value=content;
   }else if(el.id==='mobileWho'){who=Number(el.value);render();}
+  else if(el.id==='planDate'){calendar(el.value||today());}
   else if(el.id==='filterDate'){filterDate=el.value;render();}
   else if(el.id==='statUser'){statUser=el.value;render();}
   else if(el.dataset.pos!==undefined){
@@ -556,17 +687,22 @@ window.addEventListener('storage',e=>{
 });
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
 window.addEventListener('appinstalled',()=>{installPrompt=null;toast('Uygulama yüklendi.');});
-setInterval(()=>{if(!busy&&!modal.open&&today()!==dayOnScreen)render();},30000);
+setInterval(dayChange,30000);
+document.addEventListener('visibilitychange',dayChange);
+window.addEventListener('pageshow',dayChange);
+window.addEventListener('hashchange',openPlanLink);
+modal.addEventListener('close',()=>{incoming=null;dayChange();});
 function boot(){
  try{
   const probe=prefix+'probe';localStorage.setItem(probe,'1');localStorage.removeItem(probe);
   state=read();prefs={...prefs,...JSON.parse(localStorage.getItem(prefsKey)||'{}')};
-  applyPrefs();render();
+  syncToday();applyPrefs();render();
  }catch(e){
   saveError=true;
   main.innerHTML=`<section class="card noRows"><h1>Kayıt alanı açılamadı</h1><p>${esc(e.message)}</p><p>Tarayıcıda site verilerine izin verip yenileyin. Mevcut veriler değiştirilmedi.</p></section>`;
   return;
  }
+ openPlanLink();
  if(state.round&&(state.round.pending!==null||state.round.mode==='auto'))runDraw(true);
  if('serviceWorker' in navigator&&location.protocol!=='file:'){
   navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready)
