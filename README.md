@@ -6,10 +6,10 @@
 
 1. Bu depoda **Settings → Pages** bölümünü açın.
 2. **Build and deployment** altında **Deploy from a branch** seçin.
-3. Dal olarak **main**, klasör olarak **/(root)** seçip **Save** ile kaydedin. Yayın tamamlanınca Pages bölümünde gösterilen bağlantıyı açın.
+3. Dal olarak **nobet-carki**, klasör olarak **/(root)** seçip **Save** ile kaydedin. Yayın tamamlanınca Pages bölümünde gösterilen bağlantıyı açın.
 4. İlk açılışta internet bağlantısı kullanın. Ekranın altında “Çevrimdışı kullanıma hazır” yazısını bekleyin. Telefonda **Yükle** seçeneğini izleyin. Ev ekranından açtığınız uygulamaya listeyi bir kez aktarın.
 
-ZIP kullanıyorsanız arşivi açıp içindeki dosyaları deponun köküne koyun. Alt klasör oluşmuşsa içeriğini kullanın. Özel personel dökümlerini, vardiya çizelgelerini, sonuç görsellerini ve CSV dosyalarını depoya eklemeyin.
+Bu uygulama **nobet-carki** dalındadır. Aynı depoyu kullanıyorsanız dosyaları tekrar yüklemeniz gerekmez. Yeni bir depoda ZIP kullanıyorsanız arşivi açıp içindeki dosyaları deponun köküne koyun. Alt klasör oluşmuşsa içeriğini kullanın. Özel personel dökümlerini, vardiya çizelgelerini, sonuç görsellerini ve CSV dosyalarını depoya eklemeyin.
 
 [Yayın kaynağı için GitHub kılavuzu](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 

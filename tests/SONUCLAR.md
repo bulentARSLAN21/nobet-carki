@@ -1,6 +1,6 @@
 # Doğrulama kaydı
 
-[GitHub Actions üzerinde tamamlanan test](https://github.com/bulentARSLAN21/nobet-carki/actions/runs/50163456529). Simülasyon ve tarayıcı testlerinde yalnızca temsili adlar kullanıldı.
+[GitHub Actions üzerinde tamamlanan test](https://github.com/bulentARSLAN21/nobet-carki/actions/runs/50164441178). Simülasyon ve tarayıcı testlerinde yalnızca temsili adlar kullanıldı.
 
 ## Dağılım sonuçları
 
@@ -13,16 +13,16 @@ Toplam atama · 420000
 
 Satırlar test hemşirelerini, sütunlar varsayılan oda çiftlerini gösterir.
               G1     G2     G3     G4     G5     G6     G7
-H1          7148   7168   7135   7005   7050   7341   7153
-H2          7072   7047   7054   7221   7290   7090   7226
-H3          7049   7160   7171   7115   7150   7172   7183
-H4          7052   7128   7131   7231   7272   7195   6991
-H5          7350   7213   7051   7219   7054   7150   6963
-H6          7079   7251   7104   7159   7180   7003   7224
-H7          7250   7033   7354   7050   7004   7049   7260
+H1          7293   7126   7206   7120   7141   7084   7030
+H2          7228   7105   6991   7042   7178   7222   7234
+H3          7100   7187   7170   7079   7116   7203   7145
+H4          7153   7244   7117   7191   7210   7035   7050
+H5          6987   7244   7138   7230   7167   7092   7142
+H6          7188   7031   7159   7215   7107   7133   7167
+H7          7051   7063   7219   7123   7081   7231   7232
 
 Normal kurada her hücre için teorik oran %14.2857
-49 hücrede gözlenen oran aralığı %13.9260 – %14.7080
+49 hücrede gözlenen oran aralığı %13.9740 – %14.5860
 Mükerrer kişi, mükerrer grup, eksik veya fazladan yatak · 0
 Dengeli seride art arda aynı çift · 0
 İşaretçi, tur kilidi, kayıt dönüşümü, rol ve sayı kısıtları, geçersiz yataklar,
@@ -34,10 +34,11 @@ Her normal kura satırında toplam 50.000 atama bulunur. Her normal kura sütunu
 
 ## Ebe katılımı
 
-Yukarıdaki ölçüm dağılım motorunun ilk sürümüne aittir. Sonraki rol düzenlemesiyle birlikte testler altı hemşire ve bir ebe kullanır. Sorumlu hemşire ile yardımcı personel için ret kontrolleri korunur. Tarayıcı testinde ebenin hem seçilebilmesi hem de tamamlanmış dağılımda yer alması denetlenir.
+Her kura altı hemşire ve bir ebeyle yapıldı. Ebe, tabloda H1 satırıdır. Sorumlu hemşire ile yardımcı personelin reddedildiği ayrıca sınandı. Tarayıcı testinde ebe seçildi ve sonuç tablosunda kendi rolüyle kaydedildi.
 
 ## Chrome ile uçtan uca kontroller
 
+- ebenin kuraya katılması, sorumlu hemşire ve yardımcı personelin engellenmesi
 - boyutlar, uygulama simgeleri, ekip, arama, görevler, seçme ve yatak değişimi
 - çift tıklama, gerçek dönüş, sayfa yenileme, aynı plan, tekrarlı kişi engeli
 - mobil bireysel kura, son kişi, onay, manuel takas, paylaşım bağlantısı, pano, yazdırma ve PNG
