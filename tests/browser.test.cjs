@@ -57,11 +57,11 @@ const httpd=http.createServer((req,res)=>{
   await press('sound');await press('theme');await press('install');await modalAct('close');
   await press('full');await page.waitForTimeout(300);await press('full');
   await press('bulk');
-  const list=Array.from({length:8},(_,i)=>'Örnek '+(i+1)).concat(['Görev A;Sorumlu hemşire','Görev B;Yardımcı personel','Görev C;Ebe','Örnek 1']).join('\n');
+  const list=Array.from({length:8},(_,i)=>'Örnek '+(i+1)+(i===0?';Ebe':'')).concat(['Görev A;Sorumlu hemşire','Görev B;Yardımcı personel','Örnek 9;Hemşire','Örnek 1']).join('\n');
   await find('#staffFile').setInputFiles({name:'test.txt',mimeType:'text/plain',buffer:Buffer.from(list)});
   await page.waitForFunction(()=>document.querySelector('#names').value.includes('Görev B'));
   await click('dialog[open] [type=submit]');await find('.pickerList').waitFor();
-  assert.equal(await find('.choice').count(),8);
+  assert.equal(await find('.choice').count(),9);
   await find('#chooseSearch').fill('ornek 1');assert.equal(await find('.choice').count(),1);await find('#chooseSearch').fill('');
   for(let i=0;i<6;i++)await find('.choice').nth(i).click();
   await modalAct('useTeam');assert(await find(act('spin')).isDisabled());
@@ -99,6 +99,9 @@ const httpd=http.createServer((req,res)=>{
   }
   await find('.finalPage').waitFor();
   const done=await state();
+  assert.equal(done.history[0].people[0].role,'mid');
+  assert(done.history[0].people.every(p=>['mid','nurse'].includes(p.role)));
+  console.log('PASS · ebe diğer hemşirelerle aynı kurada, sorumlu ve yardımcı personel kura dışında');
   assert.equal(done.history.length,1);assert.equal(done.round,null);assert.equal(new Set(done.history[0].plan).size,7);
   await page.reload();await find('.finalPage').waitFor();
   await viewport(360,740);

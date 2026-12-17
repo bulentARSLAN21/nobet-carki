@@ -3,7 +3,7 @@
 const K=require('../engine.js');
 const assert=require('node:assert/strict');
 const group=K.defaults(),indexes=[0,1,2,3,4,5,6];
-const team=indexes.map(i=>({name:'Test '+(i+1),id:String(i+1),role:'nurse'}));
+const team=indexes.map(i=>({name:'Test '+(i+1),id:String(i+1),role:i===0?'mid':'nurse'}));
 const make=(mode='solo',balanced=false,history=[])=>K.begin({people:team,groups:group,mode,balanced,history,date:'2026-12-17'});
 function validate(r){
  assert.equal(new Set(r.shown).size,7);
@@ -30,7 +30,7 @@ for(const count of [0,1,5,6,8,9]){
  const wrong=Array.from({length:count},(_,i)=>({name:'Test '+i,id:String(i),role:'nurse'}));
  assert.throws(()=>K.draw(wrong,group));
 }
-for(const role of ['aide','lead','mid'])assert.throws(()=>K.draw([{...team[0],role},...team.slice(1)],group));
+for(const role of ['aide','lead'])assert.throws(()=>K.draw([{...team[0],role},...team.slice(1)],group));
 assert.throws(()=>K.draw([team[1],...team.slice(1)],group));
 assert.throws(()=>K.draw([{...team[0],name:team[2].name},...team.slice(1)],group));
 for(const bad of [[['101','112'],...group.slice(1)],group.slice(1),[['110','111'],...group.slice(1)],[...group,[]]])assert.throws(()=>K.draw(team,bad));
@@ -41,7 +41,9 @@ assert.deepEqual(K.swap([0,1,2],0,2),[2,1,0]);
 assert.deepEqual(K.swap(K.beds,0,'104 B').slice(0,2),['104 B','111']);
 assert.equal(K.key('ÇĞIıİiÖŞÜ'),K.key('cgiiiiOsu'));
 assert.throws(()=>K.parseList('<html>'));
-assert.equal(K.parseList('Ad Soyad;Görev\nTest 1;Hemşire\nTest 2;Sorumlu hemşire\nTest 3;Yardımcı personel\nTest 4;Ebe').filter(K.eligible).length,1);
+assert.equal(K.parseList('Ad Soyad;Görev\nTest 1;Hemşire\nTest 2;Sorumlu hemşire\nTest 3;Yardımcı personel\nTest 4;Ebe').filter(K.eligible).length,2);
+assert(K.eligible(team[0]));
+assert.equal(make().people.find(p=>p.role==='mid').id,'1');
 for(let n=2;n<=7;n++)for(let i=0;i<n;i++)for(let off=-30;off<=30;off++)assert.equal(K.indexAt(360*7+K.angle(i,n,off/100),n),i);
 for(let i=1;i<=1000;i++)assert(K.easing(i/1000)>=K.easing((i-1)/1000));
 assert(Math.abs(K.easing(0))<1e-10&&K.easing(1)===1);

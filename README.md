@@ -15,8 +15,8 @@ ZIP kullanıyorsanız arşivi açıp içindeki dosyaları deponun köküne koyun
 
 ## Vardiya başlangıcı
 
-1. **Personel → Toplu ekle** üzerinden UTF-8 TXT veya CSV seçin ya da her satıra bir ad soyad yapıştırın. İsterseniz noktalı virgülden sonra görev yazın. Kabul edilen görevler Hemşire, Sorumlu hemşire, Yardımcı personel ve Ebe. Görev verilmezse varsayılan Hemşire olur. Birimin iki sabit görevi için ek olarak adın normalleştirilmiş özeti kontrol edilir. Listede görevleri gözden geçirin.
-2. **Nöbetçi seç** ile tam 7 hemşire işaretleyin. Tekrarları önlemek için harf boyutu, Türkçe karakter ve noktalama farkları göz ardı edilir. Adaşlar için ayırt edici kısa bir ek kullanın.
+1. **Personel → Toplu ekle** üzerinden UTF-8 TXT veya CSV seçin ya da her satıra bir ad soyad yapıştırın. İsterseniz noktalı virgülden sonra görev yazın. Kabul edilen görevler Hemşire, Sorumlu hemşire, Yardımcı personel ve Ebe. Hemşireler ve ebeler aynı koşullarda katılır. Sorumlu hemşire ve yardımcı personel seçilemez. Görev verilmezse varsayılan Hemşire olur. Birimin iki sabit görevi için ek olarak adın normalleştirilmiş özeti kontrol edilir. Listede görevleri gözden geçirin.
+2. **Nöbetçi seç** ile hemşire veya ebe olarak görev yapan toplam 7 kişiyi işaretleyin. Tekrarları önlemek için harf boyutu, Türkçe karakter ve noktalama farkları göz ardı edilir. Adaşlar için ayırt edici kısa bir ek kullanın.
 3. **Oda grupları** bölümündeki kalemle gerekirse yatakları değiştirin. Bir yatak seçmek karşılıklı takas yapar. Her zaman yedi ikili grup kalır.
 4. Bireysel kurada sıradaki kişi adını seçip **Çarkı Çevir** düğmesine basar. Son grup kalan kişiye verilir. Otomatik kurada tek dokunuş yeterlidir. **Tüm sonuçları göster** yalnızca bekleme süresini kısaltır.
 5. Sorumlu hemşire gerekirse **Dağılımı düzenle** ile grupları takas eder ve **Onayla** ile sonucu işaretler. Düzenleme önceki onayı kaldırır. Hasta yükü ve birim gereksinimleri sorumlu hemşirenin değerlendirmesindedir.

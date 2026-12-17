@@ -176,7 +176,7 @@ function searchBox(placeholder,chooseMode=false){
 }
 function personList(selecting,q=''){
  const list=state.people.filter(p=>(!selecting||K.eligible(p))&&K.fold(p.name).includes(K.fold(q))).sort(byName);
- if(!list.length)return `<div class="noRows">${q?'Eşleşen ad bulunamadı.':selecting?'Seçilebilir hemşire bulunmuyor.':'Henüz personel eklenmedi.'}</div>`;
+ if(!list.length)return `<div class="noRows">${q?'Eşleşen ad bulunamadı.':selecting?'Seçilebilir hemşire veya ebe bulunmuyor.':'Henüz personel eklenmedi.'}</div>`;
  return list.map((p,i)=>{
   const chosen=state.selected.includes(p.id),outside=!K.eligible(p),d='data-id="'+p.id+'"';
   const label=avatar(p.name,i)+`<span class="personLabel"><b>${esc(p.name)}</b>${selecting?'':`<small>${K.roles[p.role]}${outside?' · Kura dışı':chosen&&!state.result?' · Nöbetçi':''}</small>`}</span>`;
@@ -188,7 +188,7 @@ function personList(selecting,q=''){
 }
 function staffPage(){
  const n=state.people.filter(K.eligible).length;
- return `${headerRow('Personel','people',state.people.length+' kayıt · '+n+' hemşire · '+(state.people.length-n)+' kişi kura dışında',
+ return `${headerRow('Personel','people',state.people.length+' kayıt · '+n+' kişi kuraya uygun · '+(state.people.length-n)+' kişi kura dışında',
  button('bulk','Toplu ekle','upload')+button('add','Personel ekle','plus','primary'))}
  <section class="card register"><div class="listTools">${searchBox('İsim ara')}${!started()?button('choose','Nöbetçi seç · '+state.selected.length+'/7','people','soft'):button('draw','Kuraya dön','wheel','soft')}</div>
  <div id="peopleList" class="entries">${personList(false)}</div></section>`;
@@ -196,7 +196,7 @@ function staffPage(){
 function choose(){
  if(started()||busy)return;
  show('Nöbetçi seç',`<div class="pickerHead"><b id="picked">${state.selected.length}/7 seçildi</b>${button('clearSelected','Seçimi temizle','','link')}</div>
- ${searchBox('Hemşire ara',true)}<div id="chooseList" class="pickerList">${personList(true)}</div>
+ ${searchBox('Hemşire veya ebe ara',true)}<div id="chooseList" class="pickerList">${personList(true)}</div>
  <div class="buttons pickerFoot">${button('add','Ekle','plus')+button('bulk','Toplu ekle','upload')+button('useTeam','Tamam','ok','primary')}</div>`,'picker');
 }
 function refreshPicker(){
@@ -218,7 +218,7 @@ function personForm(id){
  show(p?'Personeli düzenle':'Personel ekle',`<form id="single" data-id="${p?.id||''}">
  <label>Ad soyad<input id="personName" type="text" autocomplete="off" required maxlength="64" value="${esc(p?.name||'')}" placeholder="Ad ve soyad"></label>
  <label>Görev<span class="select"><select id="role">${opts(Object.entries(K.roles),p?.role||'nurse')}</select></span></label>
- <p class="help">Yalnızca hemşireler kuraya katılır. Sorumlu hemşire ve yardımcı personel listede görünür, kuraya girmez.</p>
+ <p class="help">Hemşireler ve ebeler aynı koşullarda kuraya katılır. Sorumlu hemşire ve yardımcı personel kura dışında kalır.</p>
  <div class="buttons end">${button('backForm','Vazgeç')}<button type="submit" class="btn primary">Kaydet</button></div></form>`);
  $('#personName').focus();
 }
@@ -301,7 +301,7 @@ function statsPage(){
  return `${headerRow('İstatistikler','stats','Son '+range+' gün · '+list.length+' kura · '+users.length+' hemşire',
  [7,30,90].map(n=>button('range',n+' gün','',range===n?'primary':'',idx(n)+' aria-pressed="'+(n===range)+'"')).join(''))}
  ${current?`<section class="card chart"><div class="cardTitle"><h2>Oda dağılımı</h2><label class="select"><select id="statUser" aria-label="Hemşire">${opts(users.map(u=>[u.id,u.name]),current.id)}</select></label></div>
- <p>Seçilen hemşirenin ${current.total} kuradaki dağılımı</p>
+ <p>Seçilen kişinin ${current.total} kuradaki dağılımı</p>
  ${shownGroups.map((g,i)=>{const count=current.pairs[K.pairKey(g)]||0;
  return `<div class="barLine"><span>${pairName(g)}</span><div><i style="width:${count/current.total*100}%;background:${A.colors[i%7][2]}"></i></div><b>${count} kez</b></div>`;}).join('')}</section>
  ${matrix('Hemşireye göre oda grupları',shownGroups.map(p=>p.join(' + ')),u=>shownGroups.map(g=>u.pairs[K.pairKey(g)]))}

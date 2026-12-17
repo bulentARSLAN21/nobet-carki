@@ -29,7 +29,7 @@ async function person(name,role='nurse',id=uid()){
  ensure(Object.hasOwn(roles,role),'Görev tanımlı değil.');
  return {id,name,role:await protectedRole(name)||role};
 }
-const eligible=p=>p?.role==='nurse';
+const eligible=p=>p?.role==='nurse'||p?.role==='mid';
 function parseList(raw){
  const list=[];
  for(const [i,line] of raw.replace(/^\uFEFF/,'').split(/\r\n?|\n/).entries()){
@@ -68,7 +68,7 @@ function checkGroups(groups){
 }
 function checkTeam(people){
  ensure(people.length===7&&new Set(people.map(p=>p.id)).size===7&&
-   new Set(people.map(p=>key(p.name))).size===7&&people.every(p=>p.id&&eligible(p)),'7 farklı hemşire seçin.');
+   new Set(people.map(p=>key(p.name))).size===7&&people.every(p=>p.id&&eligible(p)),'Kura için hemşire veya ebe olarak görevli 7 farklı kişi seçin.');
 }
 function checkPlan(plan){
  ensure(plan.length===7&&new Set(plan).size===7&&plan.every(i=>Number.isInteger(i)&&i>=0&&i<7),'Her grup bir kez atanmalı.');

@@ -32,6 +32,10 @@ Benzetim bir örnekleme kontrolüdür. Her çalıştırmada farklı sonuçlar be
 
 Her normal kura satırında toplam 50.000 atama bulunur. Her normal kura sütununun toplamı da 50.000’dir. G1 ile G7 arasındaki gruplar sırasıyla 101/111, 102/112, 103/113, 104 A/B, 105 A/B, 106/109 ve 107/108’dir. Dengeli testte bir önceki dağılımda her hemşirenin farklı bir grubu olduğundan tekrarsız atama her zaman mümkündü. Tekrarın zorunlu olduğu kısıtlı durum ayrıca sınandı.
 
+## Ebe katılımı
+
+Yukarıdaki ölçüm dağılım motorunun ilk sürümüne aittir. Sonraki rol düzenlemesiyle birlikte testler altı hemşire ve bir ebe kullanır. Sorumlu hemşire ile yardımcı personel için ret kontrolleri korunur. Tarayıcı testinde ebenin hem seçilebilmesi hem de tamamlanmış dağılımda yer alması denetlenir.
+
 ## Chrome ile uçtan uca kontroller
 
 - boyutlar, uygulama simgeleri, ekip, arama, görevler, seçme ve yatak değişimi

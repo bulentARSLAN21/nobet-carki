@@ -2,7 +2,7 @@
 'use strict';
 const scope=self.registration.scope;
 const prefix='nobet-carki:'+scope+'|';
-const cacheName=prefix+'ab4a1200';
+const cacheName=prefix+'9eef4b25';
 const assets=["index.html","styles.css","engine.js","art.js","output.js","app.js","icon.svg","icon192.png","icon512.png","maskable.png","manifest.webmanifest"].map(f=>new URL(f,scope).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const storage=await caches.open(cacheName);
