@@ -1,0 +1,29 @@
+{
+  "name": "Nöbet Çarkı – Reanimasyon 3",
+  "short_name": "Nöbet Çarkı",
+  "lang": "tr",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2f8fc",
+  "theme_color": "#008981",
+  "icons": [
+    {
+      "src": "./icon192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "./icon512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    },
+    {
+      "src": "./maskable.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}

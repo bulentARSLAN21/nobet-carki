@@ -1,0 +1,23 @@
+name: Kura ve tarayıcı testleri
+on:
+  push:
+    branches: [nobet-carki]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dağılım ve kısıtlar
+        run: node tests/engine.test.cjs
+      - name: Masaüstü ve mobil görünümde tarayıcı testleri
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          CHROME_PATH="$(command -v google-chrome)" node tests/browser.test.cjs
