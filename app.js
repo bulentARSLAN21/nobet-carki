@@ -324,9 +324,9 @@ function tick(win=false){
  try{
   const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
   osc.type=win?'sine':'triangle';osc.frequency.setValueAtTime(win?650:1060,now);
-  osc.frequency.exponentialRampToValueAtTime(win?910:450,now+(win?.15:.026));
-  gain.gain.setValueAtTime(win?.08:.045,now);gain.gain.exponentialRampToValueAtTime(.0001,now+(win?.36:.045));
-  osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+(win?.4:.05));
+  osc.frequency.exponentialRampToValueAtTime(win?910:450,now+(win ? .15 : .026));
+  gain.gain.setValueAtTime(win ? .08 : .045,now);gain.gain.exponentialRampToValueAtTime(.0001,now+(win ? .36 : .045));
+  osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+(win ? .4 : .05));
  }catch{}
 }
 function animate(r){

@@ -44,23 +44,13 @@ const httpd=http.createServer((req,res)=>{
   assert.equal(await find('.count').first().innerText(),'0/7');
   for(const [w,h] of [[320,680],[375,770],[390,844],[768,1024],[900,800],[1024,800],[1366,850]])await viewport(w,h);
   await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
-  // Yalnızca temiz, deneme adları bile eklenmemiş profil için görsel kontrol.
-  if(process.env.LAYOUT_REPORT==='1'){
-   for(const [w,h] of [[1366,850],[390,844],[1024,768]]){
-    await viewport(w,h);
-    const jpg=await page.screenshot({type:'jpeg',quality:62,animations:'disabled'});
-    const data=jpg.toString('base64');
-    for(let i=0;i<data.length;i+=3500)console.log('LAYOUT'+w+' '+data.slice(i,i+3500));
-   }
-   await viewport(1366,850);
-  }
   for(const w of [320,360,375,390,768,880,900,975,1001,1024,1120,1191,1260,1366,1600]){
    await viewport(w,844);
    const overlap=await page.evaluate(()=>{
     const nodes=[...document.querySelectorAll('.roomRow b,.roomRow .type,.brand strong,.balance button,.switcher button,nav button,.cardTitle h2,.date')];
     return nodes.filter(el=>el.clientWidth>0&&el.scrollWidth>el.clientWidth+1).map(n=>n.innerText);
    });
-   if(overlap.length)console.log('GEOMETRY',w,overlap.join(', '));
+   assert.deepEqual(overlap,[],'Taşan kontrol '+w+' '+overlap.join(', '));
   }
   await viewport(1366,850);
   assert(await page.evaluate(async()=>Promise.all(['icon192.png','icon512.png','maskable.png'].map(async src=>{const img=new Image();img.src=src;await img.decode();return img.naturalWidth>0;})).then(a=>a.every(Boolean))));

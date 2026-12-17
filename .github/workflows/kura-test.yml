@@ -15,9 +15,17 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
+      - name: ZIP bütünlüğü ve kaynak eşleşmesi
+        run: |
+          unzip -t Nobet-Carki.zip
+          mkdir -p "$RUNNER_TEMP/paket"
+          unzip -q Nobet-Carki.zip -d "$RUNNER_TEMP/paket"
+          for item in .nojekyll README.md *.js *.css *.html *.webmanifest *.png *.svg tests/*; do
+            cmp "$item" "$RUNNER_TEMP/paket/$item"
+          done
       - name: Dağılım ve kısıtlar
         run: node tests/engine.test.cjs
       - name: Masaüstü ve mobil görünümde tarayıcı testleri
         run: |
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
-          LAYOUT_REPORT=1 CHROME_PATH="$(command -v google-chrome)" node tests/browser.test.cjs
+          CHROME_PATH="$(command -v google-chrome)" node tests/browser.test.cjs

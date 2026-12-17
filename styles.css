@@ -47,7 +47,7 @@ nav button:disabled{opacity:.65}
 .icbtn{width:40px;height:40px;color:var(--mid)}
 .icbtn[aria-pressed=true]{color:var(--accent)}
 .glyph{width:38px;height:38px}.btn{font-size:.94rem;font-weight:650;gap:8px;display:inline-flex;justify-content:center;min-height:44px;padding:10px 17px;background:var(--surface);border:1px solid var(--strong);border-radius:13px;color:var(--ink);line-height:1.35}
-.btn.primary,.btn.spin{color:#fff;background:linear-gradient(110deg,#00aa95,#008d87);border:1px solid #008f821c;box-shadow:0 4px 9px #04ac9720}
+.btn.primary,.btn.spin{color:#fff;background:linear-gradient(110deg,#008879,#007970);border:1px solid #008f821c;box-shadow:0 4px 9px #04ac9720}
 .btn.soft{color:var(--accent);border-color:transparent;background:var(--wash)}
 .btn.install{border:0;min-height:40px;margin-left:8px;padding:8px 15px}
 .btn.link{color:var(--accent);border:none;background:none;padding-inline:5px}
@@ -113,13 +113,13 @@ main{flex:1;align-self:center}main.wrap{padding:clamp(28px,4.1vh,46px) 0 25px}
 .wheelWrap{width:min(94%,var(--wheel));position:relative;aspect-ratio:1}
 .wheelSvg,.halo{position:absolute;display:block;overflow:visible}
 .wheelSvg{inset:0;width:100%;height:100%;filter:drop-shadow(0 17px 12px #1b35512a) drop-shadow(0 3px 3px #0b183425)}
-.wheelText text{font-family:Arial,sans-serif;text-shadow:0 1px 3px #0a1c4c4a}
+.wheelText text{font-family:Arial,sans-serif;text-shadow:0 1px 3px #0a1c4c66}
 .halo{width:120%;height:116%;color:#45aeb8;left:-10%;top:-8%;pointer-events:none}
 .needle{filter:drop-shadow(0 4px 5px #132a4d66)}
 .spinBox{text-align:center;margin-top:clamp(30px,4.4vh,51px);width:100%;z-index:1}
-.btn.spin{width:min(354px,86%);min-height:62px;border-radius:19px;font-size:1.26rem;letter-spacing:-.025em;font-weight:750;gap:13px;background:linear-gradient(115deg,#00bba3,#00988d);box-shadow:0 9px 22px #06aa9638,inset 0 1px 1px #ffffff5c}
+.btn.spin{width:min(354px,86%);min-height:62px;border-radius:19px;font-size:1.26rem;letter-spacing:-.025em;font-weight:750;gap:13px;background:linear-gradient(115deg,#009f8d,#00847e);box-shadow:0 9px 22px #06aa9638,inset 0 1px 1px #ffffff5c}
 .btn.spin svg{width:25px;height:25px;stroke-width:2.25}
-.btn.spin:disabled{opacity:.78;box-shadow:0 5px 12px #06aa961a;filter:saturate(.83)}
+.btn.spin:disabled{opacity:.8;box-shadow:0 5px 12px #06aa961a;filter:saturate(.83)}
 #hint{margin-top:13px;font-size:.97rem;font-weight:520;min-height:1.45em;overflow-wrap:anywhere}
 .partial{margin-top:25px}.partial .cardTitle,.finalPage .cardTitle{flex-wrap:wrap}
 .partial>p{margin-top:18px}
@@ -224,7 +224,7 @@ details .exports{border:0;padding-top:0}
  .brand{gap:9px}.brand strong{font-size:1.39rem}.brand span{font-size:.8rem}.brand img{width:44px;height:44px}
  .utilities{gap:0}.utilities .icbtn{width:36px}.topInner{gap:9px}nav{gap:2px}nav button{font-size:.92rem;padding-inline:10px;gap:6px}
  .game,.bar{gap:16px;grid-template-columns:minmax(248px,1fr) minmax(355px,1.47fr) minmax(248px,1fr)}
- .side{padding:17px}.roomRow{gap:8px}.roomRow b{font-size:.95rem}.roomRow .type{font-size:.76rem}.roomRow small{margin:0}
+ .side{padding:17px;min-height:max(calc(var(--wheel) + 44px),478px)}.roomRow{gap:8px}.roomRow b{font-size:.95rem}.roomRow .type{font-size:.76rem}.roomRow small{margin:0}
  .side h2{font-size:1.08rem;gap:8px}.glyph{width:34px;height:34px}.roomIcon{width:30px;height:31px}
  .btn.install{padding:9px 11px}.date,.balance{font-size:.94rem}.bar{margin-bottom:35px}
 }
@@ -234,12 +234,12 @@ details .exports{border:0;padding-top:0}
  .roomRow .type{display:none}.roomRow{gap:13px}.roomRow b{font-size:1rem}
  .game,.bar{grid-template-columns:minmax(227px,1fr) minmax(352px,1.6fr) minmax(217px,1fr);gap:12px}
  .switcher .btn{padding:10px 16px}.balance,.date{font-size:.9rem;gap:6px}
- .side{min-height:440px;padding:14px}.emptyStaff .btn{padding-inline:6px}.emptyStaff p{font-size:.9rem}
+ .side{min-height:470px;padding:14px}.emptyStaff .btn{padding-inline:6px}.emptyStaff p{font-size:.9rem}
  .side .icbtn{width:27px}.side h2{font-size:1.03rem}.roomFoot{gap:7px}
  .btn.spin{font-size:1.15rem}
 }
 @media(max-width:875px){
- :root{--wheel:clamp(270px,min(78vw,45vh),420px);--pad:19px}
+ :root{--wheel:clamp(270px,min(83vw,45vh),420px);--pad:19px}
  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}body:has(dialog[open]){padding-right:0}
  .wrap{width:min(94%,660px)}.topInner{min-height:72px}
  nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--glass);border-top:1px solid var(--line);padding:7px max(8px,calc((100% - 650px)/2)) calc(7px + env(safe-area-inset-bottom));box-shadow:0 -3px 16px #142c4610;backdrop-filter:blur(15px)}
@@ -256,7 +256,7 @@ details .exports{border:0;padding-top:0}
  .mobileTeam{width:min(94%,360px);margin:0 auto 29px}
  .mobileTeam>.btn,.mobileTeam select{min-height:45px;background:var(--surface);border:1px solid var(--strong);font-size:1rem}
  .mobileTeam>.select{flex:1}.mobileTeam .icbtn{background:var(--surface);color:var(--accent);border:1px solid var(--strong);width:45px;height:45px}
- .mobileRooms{margin-top:1px}.wheelWrap{width:min(82%,var(--wheel))}
+ .mobileRooms{margin-top:1px}.wheelWrap{width:min(88%,var(--wheel))}
  .spinBox{margin-top:28px}.btn.spin{width:min(90%,360px);min-height:55px;border-radius:16px}
  #hint{margin-top:10px;font-size:.94rem}.entries{grid-template-columns:1fr}
  footer{font-size:.82rem;gap:10px;padding:5px 10px 12px}#note{bottom:calc(85px + env(safe-area-inset-bottom))}
